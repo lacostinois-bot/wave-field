@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave Field</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="Pattern distorted by a travelling wave"></canvas>
+    <div class="frame" id="frame"></div>
+    <div class="tag">Wave field <span id="tagPat">grid</span></div>
+    <div class="readout" id="readout"></div>
+  </div>
+
+  <aside class="panel">
+    <div class="grp">
+      <h2>Pattern</h2>
+      <div class="seg" id="patSeg"></div>
+    </div>
+
+    <div class="grp">
+      <h2>Wave</h2>
+      <div class="row"><label for="amp">Amplitude</label><output id="ampO"></output></div>
+      <input type="range" id="amp" min="0" max="80" step="1">
+      <div class="row"><label for="per">Period (wavelength)</label><output id="perO"></output></div>
+      <input type="range" id="per" min="16" max="600" step="2">
+      <div class="row"><label for="spd">Speed</label><output id="spdO"></output></div>
+      <input type="range" id="spd" min="0" max="2" step="0.05">
+    </div>
+
+    <div class="grp">
+      <h2>Source</h2>
+      <div class="seg two" id="srcSeg"></div>
+      <div id="dirBox" style="margin-top:12px">
+        <div class="row"><label for="dir">Coming from</label><output id="dirO"></output></div>
+        <input type="range" id="dir" min="0" max="359" step="1">
+        <p class="note">0° = from the right (east), 90° = from the top, counter-clockwise.</p>
+      </div>
+      <div id="ptBox" style="margin-top:12px">
+        <div class="posgrid">
+          <div class="pos" id="posPad" role="group" aria-label="Quick source positions"></div>
+          <div>
+            <div class="row"><label for="px">Horizontal</label><output id="pxO"></output></div>
+            <input type="range" id="px" min="-75" max="75" step="1">
+            <div class="row"><label for="py">Vertical</label><output id="pyO"></output></div>
+            <input type="range" id="py" min="-75" max="75" step="1">
+          </div>
+        </div>
+        <p class="note">0, 0 is the centre; ±50 is the edge; beyond that the source sits off-picture. You can also click or drag on the picture.</p>
+        <label class="chk"><input type="checkbox" id="fade"> Fade with distance</label>
+      </div>
+    </div>
+
+    <div class="grp">
+      <h2>Displacement</h2>
+      <div class="seg" id="modeSeg"></div>
+    </div>
+
+    <div class="grp">
+      <h2>Arrival</h2>
+      <div class="seg" id="arrSeg"></div>
+      <p class="note" id="arrNote" style="margin-top:8px"></p>
+    </div>
+
+    <div class="grp">
+      <h2>Colour</h2>
+      <div class="sw" id="swatches"></div>
+      <div class="picks">
+        <label>Background<input type="color" id="cBg"></label>
+        <label>Lines<input type="color" id="cInk"></label>
+        <label>Accent<input type="color" id="cAcc"></label>
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="row"><label for="den">Pattern spacing</label><output id="denO"></output></div>
+      <input type="range" id="den" min="10" max="70" step="1">
+      <div class="row"><label for="lw">Line weight</label><output id="lwO"></output></div>
+      <input type="range" id="lw" min="0.5" max="4" step="0.25">
+      <label class="chk"><input type="checkbox" id="crest"> Show wave crests</label>
+      <label class="chk"><input type="checkbox" id="ghost"> Show undisturbed pattern</label>
+    </div>
+
+    <div class="acts">
+      <button class="btn" id="play">Pause</button>
+      <button class="btn ghost" id="restart">Restart wave</button>
+      <button class="btn ghost" id="reset">Reset</button>
+    </div>
+
+    <div class="grp exp">
+      <h2>Export animated GIF</h2>
+      <div class="seg" id="exAspect"></div>
+      <div class="seg" id="exSize"></div>
+      <div class="seg" id="exFps"></div>
+      <h2 style="margin-top:14px">Motion blur (samples per frame)</h2>
+      <div class="seg four" id="exBlur"></div>
+      <div id="shutBox">
+        <div class="row"><label for="shut">Shutter angle</label><output id="shutO"></output></div>
+        <input type="range" id="shut" min="0.1" max="1.5" step="0.05">
+      </div>
+      <label class="chk"><input type="checkbox" id="ss"> Supersample 2× (smoother edges)</label>
+      <p class="note" id="exInfo"></p>
+      <div class="bar" id="exBar"><i></i></div>
+      <div class="acts" style="margin-top:10px">
+        <button class="btn" id="exGo">Export GIF</button>
+        <button class="btn ghost" id="exSave" hidden>Save GIF</button>
+      </div>
+      <p class="stat" id="exStat" role="status"></p>
+      <div class="preview" id="exPrev"><img id="exImg" alt="Exported GIF preview"></div>
+    </div>
+
+    <div class="grp exp" id="pdfGrp">
+      <h2>Export still (vector PDF or SVG)</h2>
+      <div class="seg four" id="pdfPage"></div>
+      <div class="seg two" id="pdfOri"></div>
+      <p class="note" id="pdfInfo"></p>
+      <div class="acts" style="margin-top:10px">
+        <button class="btn" id="pdfGo">Export PDF</button>
+        <button class="btn" id="svgGo">Export SVG</button>
+      </div>
+      <p class="stat" id="pdfStat" role="status"></p>
+    </div>
+  </aside>
+</div>
+<script src="wave-field.js"></script>
+</body>
+</html>

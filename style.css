@@ -1,0 +1,75 @@
+/* VOICE: quiet, precise, a little hypnotic — a bench instrument for looping geometry
+   IDEA: a ripple tank: a plate of drawn geometry with a wave generator you aim at it
+   PICTURE: the full-bleed canvas itself, ink lines bending as the wave passes
+   COLOUR and TYPE: paper white + ink, one signal-red accent for the source; Archivo
+   LAYOUT: canvas fills the left, a narrow instrument panel on the right; stacks under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#0c0c0d);--ink:light-dark(#121212,#ecebe6);--mute:light-dark(#6b6b66,#8f8e88);--line:light-dark(#e2e1db,#26262a);--panel:light-dark(#ffffff,#141416);--acc:#ff3b1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:100vh;min-height:600px}
+.stage{position:relative;border-right:1px solid var(--line)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:18px;top:14px;font-weight:800;font-size:15px;letter-spacing:-.01em;pointer-events:none;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--bg) 80%,transparent)}
+.tag span{font-weight:400;color:var(--mute);margin-left:6px}
+.readout{position:absolute;left:18px;bottom:14px;font-size:13px;color:var(--mute);pointer-events:none;font-variant-numeric:tabular-nums;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--bg) 80%,transparent)}
+.frame{position:absolute;border:1.5px dashed var(--acc);pointer-events:none;display:none;border-radius:2px}
+.panel{background:var(--panel);overflow-y:auto;padding:18px 20px 28px;display:flex;flex-direction:column;gap:22px}
+.grp h2{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{font:inherit;font-size:13px;min-height:40px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;cursor:pointer;padding:0 6px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg button:disabled{opacity:.35;cursor:default}
+.exp .seg+.seg{margin-top:-4px}
+.posgrid{display:grid;grid-template-columns:108px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:6px}
+.pos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;aspect-ratio:1;padding:4px;border:1px solid var(--line);border-radius:10px}
+.pos button{border:0;border-radius:6px;background:transparent;cursor:pointer;display:grid;place-items:center;min-height:30px}
+.pos button::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.pos button[aria-pressed=true]{background:var(--ink)}
+.pos button[aria-pressed=true]::after{background:var(--bg)}
+.stage.pt canvas{cursor:crosshair}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,.dial:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr auto;align-items:baseline;margin-bottom:2px}
+.row label{font-size:14px}
+.row output{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.row output i{font-style:italic;font-family:Georgia,serif;margin-right:4px;color:var(--mute)}
+input[type=range]{width:100%;height:32px;accent-color:var(--ink);margin:0 0 6px}
+.dialwrap{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center}
+.dial{width:132px;height:132px;cursor:grab;touch-action:none;border-radius:50%}
+.dial:active{cursor:grabbing}
+.dirtxt{font-size:28px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.dirtxt small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:4px}
+.compass{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:10px}
+.compass button{font:inherit;font-size:12px;min-height:32px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;cursor:pointer}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;min-height:36px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:0}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.sw button{min-height:52px;border:1px solid var(--line);border-radius:10px;cursor:pointer;padding:0;position:relative;overflow:hidden;font:inherit;font-size:11px}
+.sw button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.sw button span{position:absolute;left:6px;bottom:4px}
+.sw button b{position:absolute;right:7px;top:7px;width:14px;height:14px;border-radius:50%}
+.sw button b+b{right:23px}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.picks label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.picks input{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:2px;cursor:pointer}
+.exp{border:1px solid var(--line);border-radius:12px;padding:14px}
+.exp .seg{margin-bottom:10px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:10px 0 6px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.stat{font-size:13px;color:var(--mute);margin:6px 0 0;min-height:1.4em}
+.preview{display:none;margin-top:10px}
+.preview img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}
+@media(max-width:760px){
+ .app{grid-template-columns:1fr;height:auto}
+ .stage{height:62vh;min-height:340px;border-right:0;border-bottom:1px solid var(--line)}
+ .panel{overflow:visible}
+}
